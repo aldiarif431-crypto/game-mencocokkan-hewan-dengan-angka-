@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Klik-Klik Gemoy</title>
+    <style>
+        :root {
+            --bg: #E3F2FD;
+            --primary: #A2D2FF;
+            --secondary: #0086B8;
+            --white: #FFFFFF;
+            --success: #C1E1C1;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            border: 6px solid var(--primary);
+        }
+
+        h1 { color: var(--secondary); margin-bottom: 5px; font-size: 24px; }
+        p { color: #777; margin-bottom: 20px; }
+
+        /* Area Pilihan Hewan */
+        .section-title { font-weight: bold; color: var(--secondary); margin-top: 10px; }
+        .animal-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .animal-btn {
+            font-size: 40px;
+            background: var(--bg);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .animal-btn.selected {
+            transform: scale(1.1);
+            background: var(--primary);
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Area Kotak Angka */
+        .slot-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .slot {
+            width: 70px;
+            height: 70px;
+            border: 4px dashed var(--primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--secondary);
+            cursor: pointer;
+            background: var(--white);
+            transition: 0.3s;
+        }
+
+        .slot.correct {
+            border-style: solid;
+            background: var(--success);
+            border-color: #77DD77;
+            font-size: 40px;
+        }
+
+        .btn-reset {
+            margin-top: 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--secondary);
+            height: 25px;
+        }
+
+        /* Efek partikel sederhana */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            animation: fly 1s ease-out forwards;
+        }
+        @keyframes fly {
+            to { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <h1>Petualangan Angka 🐾</h1>
+    <p>Klik hewannya, lalu klik angkanya!</p>
+
+    <div class="section-title">Pilih Hewan:</div>
+    <div class="animal-row" id="animals">
+        <button class="animal-btn" onclick="selectAnimal(this, '1')">🐘</button>
+        <button class="animal-btn" onclick="selectAnimal(this, '2')">🦁</button>
+        <button class="animal-btn" onclick="selectAnimal(this, '3')">🦒</button>
+        <button class="animal-btn" onclick="selectAnimal(this, '4')">🐼</button>
+    </div>
+
+    <div class="section-title">Pilih Kotak:</div>
+    <div class="slot-row">
+        <div class="slot" onclick="checkMatch(this, '1')">1</div>
+        <div class="slot" onclick="checkMatch(this, '2')">2</div>
+        <div class="slot" onclick="checkMatch(this, '3')">3</div>
+        <div class="slot" onclick="checkMatch(this, '4')">4</div>
+    </div>
+
+    <div id="msg" class="message">Ayo bantu hewan-hewan!</div>
+    
+    <button class="btn-reset" onclick="window.location.reload()">Mulai Ulang 🔄</button>
+</div>
+
+<script>
+    let selectedAnimal = null;
+    let selectedValue = null;
+
+    function selectAnimal(btn, val) {
+        // Hapus seleksi sebelumnya
+        document.querySelectorAll('.animal-btn').forEach(b => b.classList.remove('selected'));
+        
+        // Pilih yang baru
+        selectedAnimal = btn;
+        selectedValue = val;
+        btn.classList.add('selected');
+        document.getElementById('msg').innerText = "Sekarang pilih angkanya! ✨";
+    }
+
+    function checkMatch(slot, slotVal) {
+        if (!selectedAnimal) {
+            document.getElementById('msg').innerText = "Pilih hewannya dulu ya! 😊";
+            return;
+        }
+
+        if (slot.classList.contains('correct')) return;
+
+        if (selectedValue === slotVal) {
+            // Jika Benar
+            slot.innerText = selectedAnimal.innerText;
+            slot.classList.add('correct');
+            selectedAnimal.style.visibility = 'hidden';
+            selectedAnimal = null;
+            selectedValue = null;
+            document.getElementById('msg').innerText = "Yey! Benar! 🎉";
+            
+            checkWin();
+        } else {
+            // Jika Salah
+            document.getElementById('msg').innerText = "Ups! Angkanya beda, coba lagi! 💡";
+        }
+    }
+
+    function checkWin() {
+        const correctSlots = document.querySelectorAll('.slot.correct').length;
+        if (correctSlots === 4) {
+            document.getElementById('msg').innerText = "Hebat! Kamu sudah selesai! 🏆💙";
+        }
+    }
+</script>
+
+</body>
+</html>
